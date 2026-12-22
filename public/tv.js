@@ -2,10 +2,13 @@ import {COL,NAME,isBot} from "./game.js";
 import {drawBoard} from "./board.js";
 import {connect} from "./net.js";
 import qrcode from "./qr.mjs";
+import {play,enable} from "./sound.js";
 const $=id=>document.getElementById(id);
 let seen="";
+$("sound").onclick=async()=>{await enable();$("sound").hidden=true};
 connect(g=>{
   const j=JSON.stringify(g);if(j==seen)return;seen=j;
+  play(g);
   drawBoard($("board"),g,null);
   const playing=g.phase=="play";
   $("title").textContent=g.win!==null?NAME[g.win]+" wins! 🏆":playing?NAME[g.turn]+"'s turn":"Little Horses";
