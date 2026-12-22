@@ -64,7 +64,7 @@ function draw(){
   banner.textContent=g.win!==null?(g.win==me?"You win! 🏆":NAME[g.win]+" wins! 🏆"):mine?"Your turn, "+g.seats[me].name:NAME[g.turn]+"'s turn ("+who+")";
   banner.style.background=COL[g.win!==null?g.win:g.turn];
   $("msg").textContent=note||(mine&&movable(g).length?"You rolled "+g.die+". Tap a glowing horse.":g.last);
-  const d=$("die");d.textContent=g.die?FACE[g.die]+" "+g.die:"Roll 🎲";d.style.background=COL[me];d.disabled=!mine||!!g.die;
+  const d=$("die");d.textContent=g.die?FACE[g.die]+" "+g.die:"Roll 🎲";d.style.background=COL[g.turn];d.disabled=!mine||!!g.die;
 }
 $("die").onclick=()=>{$("die").disabled=true;send({do:"roll"})};
 $("start").onclick=()=>send({do:"start"});
