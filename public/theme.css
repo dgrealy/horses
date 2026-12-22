@@ -57,10 +57,13 @@ button:disabled{opacity:.45;cursor:default}
 .phone .bottom #die{width:100%;max-width:420px;min-height:130px;font-size:44px}
 .flash{animation:flash .5s ease-in-out 2}
 @keyframes flash{50%{background:#8a7a22}}
-.bigdie,.splash,.bubble{position:fixed;left:50%;transform:translateX(-50%);border-radius:24px;color:#fff;font-weight:800;box-shadow:0 8px 30px rgba(0,0,0,.6);z-index:10;pointer-events:none;white-space:nowrap}
-.bigdie{top:36%;font-size:18vh;padding:1vh 5vw;animation:tumble .45s ease-out}
-.splash{top:14%;font-size:7vh;padding:3vh 4vw;animation:pop .4s ease-out}
-.bubble{bottom:4%;font-size:6vh;padding:2vh 3vw;animation:pop .3s ease-out}
-@keyframes tumble{from{transform:translateX(-50%) rotate(-360deg) scale(.3)}}
-@keyframes pop{from{transform:translateX(-50%) scale(.3)}}
+/* Dice, banners and emotes appear in the side panel, never over the board. */
+#stage{height:30vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1vh;flex:none}
+#stage:not(.on){display:none}
+.bigdie,.splash,.bubble{border-radius:var(--radius);color:#fff;font-weight:800;max-width:100%;line-height:1.2}
+.bigdie{font-size:8vh;padding:0 3vw;animation:tumble .45s ease-out}
+.splash{font-size:4vh;padding:1.5vh 1.5vw;animation:pop .4s ease-out}
+.bubble{font-size:4vh;padding:1vh 1.5vw;animation:pop .3s ease-out}
+@keyframes tumble{from{transform:rotate(-360deg) scale(.3)}}
+@keyframes pop{from{transform:scale(.3)}}
 @media (prefers-reduced-motion:reduce){.bigdie,.splash,.bubble{animation:none}}

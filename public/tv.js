@@ -59,6 +59,7 @@ connect(g=>{
   const box=$("seats");box.textContent="";
   NAME.forEach((n,p)=>{const d=document.createElement("div");d.className="seat"+(playing&&g.turn==p&&g.win===null?" now":"");d.style.background=COL[p];d.textContent=n+" · "+(g.seats[p]?.name||(playing?"Bot":"free"));box.appendChild(d)});
   $("qr").hidden=$("hint").hidden=playing;
+  $("stage").classList.toggle("on",playing);
 });
 const r=await fetch("/api/link");
 if(r.ok){const q=qrcode(0,"M");q.addData((await r.json()).url);q.make();$("qr").innerHTML=q.createSvgTag({scalable:true,margin:0})}
