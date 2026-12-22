@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1f2a24"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials"><link rel="apple-touch-icon" href="/icon-180.png"><link rel="stylesheet" href="/theme.css"><title>Little Horses</title></head><body>
+<main class="phone">
+<div class="banner" id="banner">Connecting…</div>
+<section id="lobby" hidden>
+<label for="name">Your name</label><input id="name" maxlength="12" autocomplete="nickname">
+<p>Pick your colour</p><div id="colours" style="display:flex;flex-direction:column;gap:10px"></div>
+<p class="small">Empty colours are played by bots. Only your name and the game are stored.</p>
+<button class="primary" id="start">Start game</button>
+</section>
+<div id="board" class="board" hidden></div>
+<p id="msg" class="small" aria-live="polite"></p>
+<button id="die" hidden></button>
+<div class="row" id="tnav" hidden><button class="btn" id="back">Back</button><span id="count"></span><button class="btn" id="fwd">Next</button><button class="btn" id="exit">Close</button></div>
+<div class="row" id="menu"><button class="btn" id="tut">Tutorial</button><button class="btn" id="again" hidden>New game</button></div>
+</main>
+<script type="module" src="/phone.js"></script>
+</body></html>

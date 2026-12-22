@@ -1,0 +1,10 @@
+# Only needed to run on your own computer: copy to wrangler.toml, then
+#   npx wrangler d1 execute little-horses --local --file schema.sql
+#   npx wrangler pages dev
+name = "little-horses"
+compatibility_date = "2026-12-01"
+pages_build_output_dir = "public"
+[[d1_databases]]
+binding = "DB"
+database_name = "little-horses"
+database_id = "local"
