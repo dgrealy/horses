@@ -28,7 +28,7 @@ export const SOUNDS={
   neigh:()=>voice([700,1150,900,620,330],0,1.1,{wobble:90,rate:13,cut:2600,vol:.16}),
   laugh:()=>[0,1,2,3,4].forEach(i=>voice([520-i*35,400-i*30],i*.17,.13,{cut:1800,vol:.22})),
   nooo:()=>voice([420,400,230],0,1.2,{wobble:8,rate:6,cut:800,vol:.3}),
-  turn:()=>[880,1175].forEach((f,i)=>note(f,i*.12,.18,"triangle",.25)),
+  turn:()=>[660,880].forEach((f,i)=>note(f,i*.16,.35,"sine",.14)),
   home:()=>[659,784,988,1319].forEach((f,i)=>note(f,i*.11,.22,"triangle",.25)),
   win:()=>[523,523,523,659,784,659,784,1047].forEach((f,i)=>note(f,i*.17,i==7?.9:.15,"square",.14))
 };
@@ -65,5 +65,6 @@ export function play(game){
 }
 // Browsers only allow audio after a tap or key press, so unlock() may have to wait for one.
 export function unlock(){ac??=new (window.AudioContext||window.webkitAudioContext)();return ac.resume()}
+export const ready=()=>ac?.state=="running";
 export const audible=()=>on&&ac?.state=="running";
 export function setSound(value){on=value;if(on)unlock()}

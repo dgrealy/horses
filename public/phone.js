@@ -1,7 +1,7 @@
 import {COL,NAME,lobby,movable,isBot,describe} from "./game.js";
 import {drawBoard} from "./board.js";
 import {connect} from "./net.js";
-import {play,setSound,unlock,SOUNDS} from "./sound.js";
+import {play,setSound,unlock,SOUNDS,ready} from "./sound.js";
 const $=id=>document.getElementById(id),FACE=["","⚀","⚁","⚂","⚃","⚄","⚅"];
 const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
 const id=store.get("id")||crypto.randomUUID();store.set("id",id);
@@ -10,7 +10,9 @@ $("name").value=store.get("name")||"";
 let loud=store.get("sound")=="on";
 const soundLabel=()=>$("sound").textContent=loud?"Sound on":"Sound off";
 setSound(loud);soundLabel();
-addEventListener("click",()=>{if(loud)unlock()});
+// Without vibration (iPhone), a gentle chime marks your turn even with game sounds off.
+const canBuzz="vibrate" in navigator;
+addEventListener("click",()=>{if(loud||!canBuzz)unlock()},true);
 $("sound").onclick=()=>{loud=!loud;store.set("sound",loud?"on":"off");setSound(loud);soundLabel()};
 let pad=store.get("mode")=="pad",sel=null,turnKey="",wasMine=null,pending=Promise.resolve();
 let g=null,tut=-1,armed=0,note="",seen="";
@@ -88,7 +90,7 @@ function draw(){
 function nudge(){
   navigator.vibrate?.([150,80,150]);
   const m=document.querySelector(".phone");m.classList.remove("flash");void m.offsetWidth;m.classList.add("flash");
-  if(loud)SOUNDS.turn();
+  if((loud||!canBuzz)&&ready())SOUNDS.turn();
 }
 function choose(h){
   if(!movable(g).includes(h))return;
