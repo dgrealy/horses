@@ -52,20 +52,6 @@ export const SOUNDS={
   turn:()=>{bell(1047,0,.35,.1);bell(1568,.13,.55,.1)},
   win:()=>{[[523,0,.14],[523,.16,.14],[523,.32,.14],[659,.48,.4],[587,.9,.14],[659,1.06,.14],[784,1.22,1]].forEach(([f,t,l])=>{brass(f,t,l);brass(f/2,t,l,.05)});gallop(0,4);cheer(1.2,1.7)}
 };
-// Cheery words from the TV, spoken by the browser's own voice where it has one.
-const WORDS={
-  out:["Giddy up!","And they're off!","Away you go!"],
-  six:["Lucky six!","Ooh, go again!"],
-  capture:["Cheeky!","Oh no, back to the stable!","Don't worry, you'll get them back!"],
-  home:["Safe and sound!","Beautiful riding!"],
-  win:["What a champion!","Well ridden, everyone!"]
-};
-function say(list){
-  const key=["win","home","capture","six","out"].find(k=>list.includes(k)),voice=window.speechSynthesis;
-  if(!key||!voice)return;
-  const u=new SpeechSynthesisUtterance(WORDS[key][Math.random()*WORDS[key].length|0]);
-  u.pitch=1.3;u.rate=1.05;voice.cancel();setTimeout(()=>voice.speak(u),key=="six"?1300:900);
-}
 // Did the horse that moved jump over another colour's horse?
 function passed(a,b){
   return b.pos.some((horses,p)=>horses.some((s,h)=>{
@@ -93,9 +79,9 @@ export function events(a,b){
   if(moved=="step"||moved=="home"){if(passed(a,b))out.push("neigh")}
   return out;
 }
-export function play(game,{words=false}={}){
+export function play(game){
   const list=events(prev,game);prev=game;
-  if(on&&ac?.state=="running"){list.forEach(n=>SOUNDS[n]());if(words)say(list)}
+  if(on&&ac?.state=="running")list.forEach(n=>SOUNDS[n]());
 }
 // Browsers only allow audio after a tap or key press, so unlock() may have to wait for one.
 export function unlock(){ac??=new (window.AudioContext||window.webkitAudioContext)();return ac.resume()}
