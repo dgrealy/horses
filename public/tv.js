@@ -2,10 +2,17 @@ import {COL,NAME,isBot} from "./game.js";
 import {drawBoard} from "./board.js";
 import {connect} from "./net.js";
 import qrcode from "./qr.mjs";
-import {play,enable} from "./sound.js";
+import {play,unlock,setSound,audible} from "./sound.js";
 const $=id=>document.getElementById(id);
 let seen="";
-$("sound").onclick=async()=>{await enable();$("sound").hidden=true};
+// The TV has sound on by default.
+let muted=false;
+const label=()=>$("sound").textContent=muted?"Sound off":audible()?"Sound on":"Press OK or click for sound";
+const wake=()=>{if(!muted)unlock().then(label)};
+setSound(true);label();wake();
+addEventListener("keydown",wake);
+addEventListener("click",e=>{if(e.target.id!="sound")wake()});
+$("sound").onclick=()=>{if(audible())muted=true;else muted=false;setSound(!muted);if(!muted)unlock().then(label);label()};
 connect(g=>{
   const j=JSON.stringify(g);if(j==seen)return;seen=j;
   play(g);

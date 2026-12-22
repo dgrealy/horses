@@ -1,10 +1,17 @@
 import {COL,NAME,lobby,movable,isBot} from "./game.js";
 import {drawBoard} from "./board.js";
 import {connect} from "./net.js";
+import {play,setSound,unlock} from "./sound.js";
 const $=id=>document.getElementById(id),FACE=["","⚀","⚁","⚂","⚃","⚄","⚅"];
 const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
 const id=store.get("id")||crypto.randomUUID();store.set("id",id);
 $("name").value=store.get("name")||"";
+// Phones are muted by default; the choice is remembered.
+let loud=store.get("sound")=="on";
+const soundLabel=()=>$("sound").textContent=loud?"Sound on":"Sound off";
+setSound(loud);soundLabel();
+addEventListener("click",()=>{if(loud)unlock()});
+$("sound").onclick=()=>{loud=!loud;store.set("sound",loud?"on":"off");setSound(loud);soundLabel()};
 let g=null,tut=-1,armed=0,note="",seen="";
 const send=async body=>{note="";try{const d=await call({...body,id});if(d?.error)note=d.error}catch{note="No connection. Try again."}draw()};
 const seat=()=>g.seats.findIndex(s=>s&&s.id==id);
@@ -69,4 +76,4 @@ $("again").onclick=()=>{
   if(armed){clearTimeout(armed);armed=0;$("again").textContent="New game";send({do:"reset"});return}
   $("again").textContent="Tap again to restart for everyone";armed=setTimeout(()=>{armed=0;$("again").textContent="New game"},3000);
 };
-const call=connect(s=>{const j=JSON.stringify(s);if(j==seen)return;seen=j;g=s;note="";draw()},id);
+const call=connect(s=>{const j=JSON.stringify(s);if(j==seen)return;seen=j;play(s);g=s;note="";draw()},id);

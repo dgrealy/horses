@@ -1,5 +1,5 @@
 // Game sounds for the TV, made with Web Audio so there are no files to load.
-let ac,prev=null;
+let ac,prev=null,on=false;
 function note(f,start,len,type="square",vol=.12,to=f){
   const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+start;
   o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+len);
@@ -34,6 +34,9 @@ export function events(a,b){
 }
 export function play(game){
   const list=events(prev,game);prev=game;
-  if(ac?.state=="running")list.forEach(n=>SOUNDS[n]());
+  if(on&&ac?.state=="running")list.forEach(n=>SOUNDS[n]());
 }
-export function enable(){ac??=new (window.AudioContext||window.webkitAudioContext)();return ac.resume().then(()=>SOUNDS.out())}
+// Browsers only allow audio after a tap or key press, so unlock() may have to wait for one.
+export function unlock(){ac??=new (window.AudioContext||window.webkitAudioContext)();return ac.resume()}
+export const audible=()=>on&&ac?.state=="running";
+export function setSound(value){on=value;if(on)unlock()}
