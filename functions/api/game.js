@@ -6,7 +6,7 @@ const load=async db=>{const r=await db.prepare("SELECT state,v,at FROM game WHER
 const save=async(db,g,v,at=Date.now())=>(await db.prepare("UPDATE game SET state=?,v=v+1,at=? WHERE id=1 AND v=?").bind(JSON.stringify(g),at,v).run()).meta.changes==1;
 const reply=(g,v,error)=>Response.json({v,error,game:g},{headers:{"cache-control":"no-store"}});
 // Never send other players' ids to a phone.
-const hide=(g,me)=>({...g,seats:g.seats.map(s=>s&&{name:s.name,id:s.id===me?me:""})});
+const hide=(g,me)=>({...g,seats:g.seats.map(s=>s&&{name:s.name,auto:s.auto,id:s.id===me?me:""})});
 
 export async function onRequestGet({request,env}){
   let {g,v,at}=await load(env.DB);
@@ -27,10 +27,12 @@ export async function onRequestPost({request,env}){
       else if(g.phase=="play"&&me>=0&&me!=b.seat)error="You already have a colour.";
       else{if(me>=0)g.seats[me]=null;g.seats[b.seat]={id,name}}
     }else if(b.do=="start"&&g.phase=="lobby"&&me>=0)g.phase="play";
+    else if(b.do=="auto"&&g.phase=="play"&&me>=0)g.seats[me].auto=!!b.on;
+    else if(b.do=="leave"&&g.phase=="play"&&me>=0)g.seats[me]=null;
     else if(b.do=="reset"&&me>=0){const seats=g.seats;g=lobby();g.seats=seats}
-    else if(b.do=="roll"&&g.phase=="play"&&me===g.turn)roll(g,die());
-    else if(b.do=="move"&&g.phase=="play"&&me===g.turn)move(g,b.horse);
-    else if(b.do=="select"&&g.phase=="play"&&me===g.turn&&movable(g).includes(b.horse)){g.sel=b.horse+1;keep=at}
+    else if(b.do=="roll"&&g.phase=="play"&&me===g.turn&&!g.seats[me].auto)roll(g,die());
+    else if(b.do=="move"&&g.phase=="play"&&me===g.turn&&!g.seats[me].auto)move(g,b.horse);
+    else if(b.do=="select"&&g.phase=="play"&&me===g.turn&&!g.seats[me].auto&&movable(g).includes(b.horse)){g.sel=b.horse+1;keep=at}
     else if(b.do=="taunt"&&g.phase=="play"&&me>=0&&["laugh","neigh","nooo"].includes(b.kind)){
       if(Date.now()-(g.taunt?.time||0)<2000)return reply(hide(g,id),v);
       g.taunt={seat:me,kind:b.kind,time:Date.now()};keep=at;

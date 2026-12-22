@@ -6,7 +6,8 @@ run(6,1,0,1,5);run(5,6,-1,0,6);run(0,7,0,1,1);run(0,8,1,0,6);run(6,9,0,1,6);run(
 export const HOME=[i=>[7,i],i=>[i,7],i=>[7,14-i],i=>[14-i,7]], YARD=[[0,0],[0,9],[9,9],[9,0]], SPOT=[[1,1],[1,4],[4,1],[4,4]];
 export const sq=(p,s)=>(s+p*13)%52;
 export const lobby=()=>({phase:"lobby",seats:[null,null,null,null],pos:[0,1,2,3].map(()=>[-1,-1,-1,-1]),turn:0,die:0,win:null,last:""});
-export const isBot=(g,p)=>!g.seats[p];
+// A seat is played by a bot when empty, or while its owner has asked for one.
+export const isBot=(g,p)=>!g.seats[p]||!!g.seats[p].auto;
 export function target(g,p,h){
   const s=g.pos[p][h];
   if(s<0)return g.die==6&&!g.pos[p].includes(0)?0:null;

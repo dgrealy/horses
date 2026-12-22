@@ -57,7 +57,7 @@ connect(g=>{
   $("title").textContent=g.win!==null?NAME[g.win]+" wins! 🏆":playing?NAME[g.turn]+"'s turn":"Little Horses";
   $("msg").textContent=!playing?"Scan, pick a colour, then press Start.":g.die&&!isBot(g,g.turn)?g.seats[g.turn].name+" rolled "+g.die:g.last;
   const box=$("seats");box.textContent="";
-  NAME.forEach((n,p)=>{const d=document.createElement("div");d.className="seat"+(playing&&g.turn==p&&g.win===null?" now":"");d.style.background=COL[p];d.textContent=n+" · "+(g.seats[p]?.name||(playing?"Bot":"free"));box.appendChild(d)});
+  NAME.forEach((n,p)=>{const d=document.createElement("div");d.className="seat"+(playing&&g.turn==p&&g.win===null?" now":"");d.style.background=COL[p];d.textContent=n+" · "+(g.seats[p]?g.seats[p].name+(g.seats[p].auto?" 🤖":""):playing?"Bot":"free");box.appendChild(d)});
   $("qr").hidden=$("hint").hidden=playing;
   $("stage").classList.toggle("on",playing);
 });

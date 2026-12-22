@@ -35,6 +35,8 @@ function draw(){
   const t=tut>=0,me=seat(),inLobby=!t&&g.phase=="lobby";
   $("lobby").hidden=!inLobby;$("board").hidden=inLobby;$("die").hidden=inLobby||(!t&&me<0);
   $("tnav").hidden=!t;$("again").hidden=g.phase!="play"||me<0;$("tut").hidden=t;
+  const seated=!t&&g.phase=="play"&&me>=0,auto=seated&&!!g.seats[me].auto;
+  $("auto").hidden=!seated||auto;$("leave").hidden=!seated;$("resume").hidden=!auto;
   const banner=$("banner");
   $("picks").hidden=true;$("emote").hidden=t||g.phase!="play"||me<0;
   if($("emote").hidden)$("taunts").hidden=true;
@@ -58,26 +60,29 @@ function draw(){
   }
   // Join an empty (bot) colour part-way through
   if(me<0){
-    const p=g.seats.findIndex(s=>!s);
     banner.textContent="Game in progress";banner.style.background=COL[2];
     drawBoard($("board"),g,null);$("die").hidden=true;
     const m=$("msg");m.textContent=note||g.last;
-    if(p>=0){const b=document.createElement("button");b.className="btn";b.textContent="Take over "+NAME[p];b.onclick=()=>send({do:"join",seat:p,name:$("name").value});m.append(document.createElement("br"),b)}
+    g.seats.forEach((seat,p)=>{
+      if(seat)return;
+      const b=document.createElement("button");b.className="btn";b.textContent="Take over "+NAME[p];b.style.background=COL[p];
+      b.onclick=()=>send({do:"join",seat:p,name:$("name").value});m.append(" ",b);
+    });
     return;
   }
-  const mine=g.turn==me&&g.win===null;
+  const mine=g.turn==me&&g.win===null&&!auto;
   const can=mine?movable(g):[],key=g.turn+":"+g.die;
   if(key!=turnKey){turnKey=key;sel=null;if(mine&&g.die)showRoll(g.die,COL[me])}
   if(wasMine===false&&mine)nudge();
   wasMine=mine;
   drawBoard($("board"),{...g,sel:mine&&sel!==null?sel+1:g.sel},me,choose);
-  const who=isBot(g,g.turn)?"Bot":g.seats[g.turn].name;
+  const who=!g.seats[g.turn]?"Bot":g.seats[g.turn].name+(isBot(g,g.turn)?"'s bot":"");
   banner.textContent=g.win!==null?(g.win==me?"You win! 🏆":NAME[g.win]+" wins! 🏆"):mine?"Your turn, "+g.seats[me].name:NAME[g.turn]+"'s turn ("+who+")";
   banner.style.background=COL[g.win!==null?g.win:g.turn];
   $("msg").textContent=note||(can.length?"You rolled "+g.die+". Tap a horse twice to move it.":g.last);
   const d=$("die");d.textContent=g.die?FACE[g.die]+" "+g.die:"Roll 🎲";d.style.background=COL[g.turn];d.disabled=!mine||!!g.die;
   // Choosing a horse: four squares where the die was. Tap once to choose, again to move.
-  const box=$("picks");box.textContent="";box.hidden=!can.length;d.hidden=!!can.length;
+  const box=$("picks");box.textContent="";box.hidden=!can.length;d.hidden=!!can.length||auto;
   for(let h=0;h<4;h++){
     const b=document.createElement("button"),ok=can.includes(h),chosen=ok&&sel===h,info=describe(mine?g:{...g,die:0},me,h);
     b.className="pick"+(chosen?" chosen":"");b.disabled=!ok;b.style.setProperty("--c",COL[me]);b.setAttribute("aria-pressed",chosen);
@@ -112,7 +117,14 @@ const menus=[["gear","settings"],["emote","taunts"]];
 const shut=()=>menus.forEach(([b,m])=>{$(m).hidden=true;$(b).setAttribute("aria-expanded","false")});
 menus.forEach(([b,m])=>$(b).onclick=e=>{e.stopPropagation();const open=$(m).hidden;shut();$(m).hidden=!open;$(b).setAttribute("aria-expanded",open)});
 // Close a menu after using it or tapping elsewhere (New game stays open for its second tap).
-addEventListener("click",e=>{if(!e.target.closest("#again"))shut()});
+addEventListener("click",e=>{if(!e.target.closest("#again,#leave"))shut()});
+$("auto").onclick=()=>send({do:"auto",on:true});
+$("resume").onclick=()=>send({do:"auto",on:false});
+let leaving=0;
+$("leave").onclick=()=>{
+  if(leaving){clearTimeout(leaving);leaving=0;$("leave").textContent="Leave game";shut();send({do:"leave"});return}
+  $("leave").textContent="Tap again to leave for good";leaving=setTimeout(()=>{leaving=0;$("leave").textContent="Leave game"},3000);
+};
 $("tut").onclick=()=>{tut=0;draw()};
 $("fwd").onclick=()=>{tut++;draw()};
 $("back").onclick=()=>{tut--;draw()};
