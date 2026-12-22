@@ -10,8 +10,9 @@
 Cloudflare's menu names change now and then; look for the closest match.
 
 ## Play
-- Laptop into the TV with HDMI. Open `https://YOUR-SITE.pages.dev/tv?k=YOURKEY`, press full screen (F11, or Ctrl+Cmd+F on a Mac). Bookmark it.
-- Scan the QR code with each phone, enter a name, pick a colour, press **Start game**. Empty colours are bots.
+- **On the TV's browser:** open `https://YOUR-SITE.pages.dev/tv`. It shows a QR code; scan it with a phone that has already joined and tap **Yes, connect it**.
+- The first phone needs the key: open `https://YOUR-SITE.pages.dev/?k=YOURKEY` on it once. Other phones scan the QR code on the TV.
+- On each phone, enter a name, pick a colour, press **Start game**. Empty colours are bots.
 - Optional: in the phone browser, "Add to Home Screen".
 
 ## Check once on your phones
