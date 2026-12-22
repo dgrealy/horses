@@ -14,7 +14,7 @@ export function target(g,p,h){
   return t>55||g.pos[p].includes(t)?null:t;
 }
 export const movable=g=>g.die&&g.win===null?[0,1,2,3].filter(h=>target(g,g.turn,h)!==null):[];
-export function next(g){if(g.die!=6)g.turn=(g.turn+1)%4;g.die=0}
+export function next(g){delete g.sel;if(g.die!=6)g.turn=(g.turn+1)%4;g.die=0}
 export function roll(g,die){
   if(g.die||g.win!==null)return false;
   g.die=die;
@@ -24,11 +24,21 @@ export function roll(g,die){
 export function move(g,h){
   if(!movable(g).includes(h))return false;
   const p=g.turn,d=g.die,out=g.pos[p][h]<0,t=target(g,p,h);let note="";
+  delete g.sel;
   g.pos[p][h]=t;
   if(t<=50)for(let q=0;q<4;q++)if(q!=p)g.pos[q].forEach((s,i)=>{if(s>=0&&s<=50&&sq(q,s)==sq(p,t)){g.pos[q][i]=-1;note=" "+NAME[q]+" is sent back to the stable!"}});
   g.last=NAME[p]+" rolled "+d+(out?" and brought a horse out.":" and moved a horse.")+note;
   if(g.pos[p].every(s=>s>=52)){g.win=p;g.die=0}else next(g);
   return true;
+}
+// Plain words for the horse buttons.
+export function describe(g,p,h){
+  const s=g.pos[p][h],t=g.die?target(g,p,h):null;
+  const where=s<0?"In the stable":s>=52?"On the finish squares":s>50?"In your lane":(51-s)+" squares to your lane";
+  if(t===null)return{where,what:g.die?"Can't move":""};
+  let what=s<0?"Comes out":"Moves "+g.die;
+  if(t<=50)for(let q=0;q<4;q++)if(q!=p&&g.pos[q].some(x=>x>=0&&x<=50&&sq(q,x)==sq(p,t)))what="Sends "+(g.seats[q]?.name||NAME[q])+" home!";
+  return{where,what};
 }
 // Bots look only at this move: win, capture, come out, get to safety, else lead horse.
 export function pick(g){

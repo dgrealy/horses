@@ -1,8 +1,9 @@
-import {lobby,roll,move,tick} from "../../public/game.js";
+import {lobby,roll,move,tick,movable} from "../../public/game.js";
 const die=()=>{const a=new Uint8Array(1);do crypto.getRandomValues(a);while(a[0]>=252);return 1+a[0]%6};
 const load=async db=>{const r=await db.prepare("SELECT state,v,at FROM game WHERE id=1").first();return{g:JSON.parse(r.state),v:r.v,at:r.at}};
 // Only write if nobody else got there first.
-const save=async(db,g,v)=>(await db.prepare("UPDATE game SET state=?,v=v+1,at=? WHERE id=1 AND v=?").bind(JSON.stringify(g),Date.now(),v).run()).meta.changes==1;
+// `at` times the bots, so picking a horse or taunting passes the old value to leave it alone.
+const save=async(db,g,v,at=Date.now())=>(await db.prepare("UPDATE game SET state=?,v=v+1,at=? WHERE id=1 AND v=?").bind(JSON.stringify(g),at,v).run()).meta.changes==1;
 const reply=(g,v,error)=>Response.json({v,error,game:g},{headers:{"cache-control":"no-store"}});
 // Never send other players' ids to a phone.
 const hide=(g,me)=>({...g,seats:g.seats.map(s=>s&&{name:s.name,id:s.id===me?me:""})});
@@ -18,7 +19,7 @@ export async function onRequestPost({request,env}){
   const id=typeof b?.id=="string"&&/^[\w-]{8,64}$/.test(b.id)?b.id:null;
   if(!id)return new Response(null,{status:400});
   for(let attempt=0;attempt<3;attempt++){
-    let {g,v}=await load(env.DB),error;
+    let {g,v,at}=await load(env.DB),error,keep;
     const me=g.seats.findIndex(s=>s&&s.id===id);
     if(b.do=="join"&&[0,1,2,3].includes(b.seat)){
       const name=String(b.name||"").trim().slice(0,12)||"Player",s=g.seats[b.seat];
@@ -29,9 +30,14 @@ export async function onRequestPost({request,env}){
     else if(b.do=="reset"&&me>=0){const seats=g.seats;g=lobby();g.seats=seats}
     else if(b.do=="roll"&&g.phase=="play"&&me===g.turn)roll(g,die());
     else if(b.do=="move"&&g.phase=="play"&&me===g.turn)move(g,b.horse);
+    else if(b.do=="select"&&g.phase=="play"&&me===g.turn&&movable(g).includes(b.horse)){g.sel=b.horse+1;keep=at}
+    else if(b.do=="taunt"&&g.phase=="play"&&me>=0&&["laugh","neigh","nooo"].includes(b.kind)){
+      if(Date.now()-(g.taunt?.time||0)<2000)return reply(hide(g,id),v);
+      g.taunt={seat:me,kind:b.kind,time:Date.now()};keep=at;
+    }
     else error="Not now.";
     if(error)return reply(hide(g,id),v,error);
-    if(await save(env.DB,g,v))return reply(hide(g,id),v+1);
+    if(await save(env.DB,g,v,keep))return reply(hide(g,id),v+1);
   }
   return new Response(null,{status:409});
 }
