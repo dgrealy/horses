@@ -1,6 +1,12 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1f2a24"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials"><link rel="apple-touch-icon" href="/icon-180.png"><link rel="stylesheet" href="/theme.css"><title>Little Horses</title></head><body>
 <main class="phone">
+<header class="top">
+<button class="icon" id="gear" aria-label="Settings" aria-expanded="false">⚙️</button>
 <div class="banner" id="banner">Connecting…</div>
+<button class="icon" id="emote" aria-label="Emotes" aria-expanded="false">😂</button>
+</header>
+<div class="pop left" id="settings" hidden><button class="btn" id="mode">Controller mode</button><button class="btn" id="sound">Sound off</button><button class="btn" id="tut">Tutorial</button><button class="btn" id="again" hidden>New game</button></div>
+<div class="pop right" id="taunts" hidden><button class="btn" data-t="laugh">😂 Ha ha</button><button class="btn" data-t="neigh">🐴 Neigh</button><button class="btn" data-t="nooo">😱 Nooo</button></div>
 <section id="lobby" hidden>
 <label for="name">Your name</label><input id="name" maxlength="12" autocomplete="nickname">
 <p>Pick your colour</p><div id="colours" style="display:flex;flex-direction:column;gap:10px"></div>
@@ -9,11 +15,11 @@
 </section>
 <div id="board" class="board" hidden></div>
 <p id="msg" class="small" aria-live="polite"></p>
+<div class="bottom">
 <button id="die" hidden></button>
-<div id="picker" hidden><div id="picks"></div><button class="primary" id="move">Move</button></div>
-<div class="row" id="taunts" hidden><button class="btn" data-t="laugh">😂 Ha ha</button><button class="btn" data-t="neigh">🐴 Neigh</button><button class="btn" data-t="nooo">😱 Nooo</button></div>
+<div id="picks" hidden></div>
 <div class="row" id="tnav" hidden><button class="btn" id="back">Back</button><span id="count"></span><button class="btn" id="fwd">Next</button><button class="btn" id="exit">Close</button></div>
-<div class="row" id="menu"><button class="btn" id="mode">Controller mode</button><button class="btn" id="sound">Sound off</button><button class="btn" id="tut">Tutorial</button><button class="btn" id="again" hidden>New game</button></div>
+</div>
 </main>
 <script type="module" src="/phone.js"></script>
 </body></html>
