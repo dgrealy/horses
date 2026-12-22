@@ -67,7 +67,7 @@ function draw(){
   }
   const mine=g.turn==me&&g.win===null;
   const can=mine?movable(g):[],key=g.turn+":"+g.die;
-  if(key!=turnKey){turnKey=key;sel=null}
+  if(key!=turnKey){turnKey=key;sel=null;if(mine&&g.die)showRoll(g.die,COL[me])}
   if(wasMine===false&&mine)nudge();
   wasMine=mine;
   drawBoard($("board"),{...g,sel:mine&&sel!==null?sel+1:g.sel},me,choose);
@@ -85,6 +85,12 @@ function draw(){
     w.textContent=chosen?"Tap again to move":info.what||info.where;
     b.append(n,w);b.onclick=()=>choose(h);box.append(b);
   }
+}
+let rollTimer;
+function showRoll(die,colour){
+  const e=$("rolled");e.textContent=die;e.style.background=colour;
+  e.hidden=true;void e.offsetWidth;e.hidden=false;
+  clearTimeout(rollTimer);rollTimer=setTimeout(()=>e.hidden=true,1600);
 }
 // Tell the player it's their turn. iPhones ignore vibrate, so the screen flashes too.
 function nudge(){

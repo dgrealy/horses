@@ -67,3 +67,7 @@ button:disabled{opacity:.45;cursor:default}
 @keyframes tumble{from{transform:rotate(-360deg) scale(.3)}}
 @keyframes pop{from{transform:scale(.3)}}
 @media (prefers-reduced-motion:reduce){.bigdie,.splash,.bubble{animation:none}}
+/* Your roll, big in the middle of the phone. Taps pass through it. */
+#rolled{position:fixed;left:50%;top:50%;width:220px;height:220px;margin:-110px 0 0 -110px;display:flex;align-items:center;justify-content:center;border-radius:36px;border:6px solid #fff;color:#fff;font-size:160px;font-weight:800;box-shadow:0 10px 40px rgba(0,0,0,.6);z-index:20;pointer-events:none;animation:rolled .35s ease-out}
+@keyframes rolled{from{transform:scale(.3) rotate(-180deg)}}
+@media (prefers-reduced-motion:reduce){#rolled{animation:none}}
