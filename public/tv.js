@@ -49,7 +49,7 @@ addEventListener("click",e=>{if(e.target.id!="sound")wake()});
 $("sound").onclick=()=>{if(audible())muted=true;else muted=false;setSound(!muted);if(!muted)unlock().then(label);label()};
 connect(g=>{
   const j=JSON.stringify(g);if(j==seen)return;seen=j;
-  play(g);
+  play(g,{words:true});
   drawBoard($("board"),g,null);
   const playing=g.phase=="play";
   if(prev&&prev.phase=="play"&&playing)moments(prev,g);
